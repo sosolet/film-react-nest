@@ -1,14 +1,14 @@
 import { ConflictException, Injectable } from '@nestjs/common';
 import { randomUUID } from 'crypto';
 import { FilmsRepository } from '../repository/films.repository';
-import { OrderDto, ResOrderDto } from './dto/order.dto';
+import { OrderDto, ResOrderDto, TicketWithIdDto } from './dto/order.dto';
 
 @Injectable()
 export class OrderService {
   constructor(private readonly filmsRepository: FilmsRepository) {}
 
   async create(order: OrderDto): Promise<ResOrderDto> {
-    const items = [];
+    const items: TicketWithIdDto[] = [];
 
     for (const ticket of order.tickets) {
       const place = `${ticket.row}:${ticket.seat}`;
