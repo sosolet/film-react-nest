@@ -1,3 +1,5 @@
+import { ListResponseDto } from '../../common/dto/list-response.dto';
+
 export class FilmDto {
   id: string;
   rating: number;
@@ -10,7 +12,7 @@ export class FilmDto {
   cover: string;
 }
 
-export class SheduleDto {
+export class ScheduleDto {
   id: string;
   daytime: string;
   hall: string;
@@ -20,12 +22,6 @@ export class SheduleDto {
   taken: string[];
 }
 
-export class AllFilmsDto {
-  total: number;
-  items: FilmDto[];
-}
+export class AllFilmsDto extends ListResponseDto<FilmDto> {}
 
-export class AllShedulesDto {
-  total: number;
-  items: SheduleDto[];
-}
+export class AllSchedulesDto extends ListResponseDto<ScheduleDto> {}

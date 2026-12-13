@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { FilmsRepository } from '../repository/films.repository';
-import { AllFilmsDto, AllShedulesDto } from './dto/films.dto';
+import { AllFilmsDto, AllSchedulesDto } from './dto/films.dto';
 
 @Injectable()
 export class FilmsService {
@@ -10,7 +10,7 @@ export class FilmsService {
     return this.filmsRepository.findAll();
   }
 
-  findSchedule(id: string): Promise<AllShedulesDto> {
+  findSchedule(id: string): Promise<AllSchedulesDto> {
     return this.filmsRepository.findSchedule(id);
   }
 }

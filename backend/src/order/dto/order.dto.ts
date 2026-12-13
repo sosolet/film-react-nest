@@ -10,6 +10,7 @@ import {
   Min,
   ValidateNested,
 } from 'class-validator';
+import { ListResponseDto } from '../../common/dto/list-response.dto';
 
 export class TicketDto {
   @IsString()
@@ -55,7 +56,4 @@ export class TicketWithIdDto extends TicketDto {
   id: string;
 }
 
-export class ResOrderDto {
-  total: number;
-  items: TicketWithIdDto[];
-}
+export class ResOrderDto extends ListResponseDto<TicketWithIdDto> {}

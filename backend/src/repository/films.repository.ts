@@ -1,10 +1,10 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
-import Film, { IFilm, ISchedule } from '../films/schemas/film.schema';
+import Film, { IFilm } from '../films/schemas/film.schema';
 import {
   AllFilmsDto,
-  AllShedulesDto,
+  AllSchedulesDto,
   FilmDto,
-  SheduleDto,
+  ScheduleDto,
 } from '../films/dto/films.dto';
 
 @Injectable()
@@ -23,7 +23,7 @@ export class FilmsRepository {
     };
   }
 
-  private toSheduleDto(schedule: ISchedule): SheduleDto {
+  private toScheduleDto(schedule: ScheduleDto): ScheduleDto {
     return {
       id: schedule.id,
       daytime: schedule.daytime,
@@ -43,12 +43,12 @@ export class FilmsRepository {
     };
   }
 
-  async findSchedule(id: string): Promise<AllShedulesDto> {
+  async findSchedule(id: string): Promise<AllSchedulesDto> {
     const film = await Film.findOne({ id }).lean();
     if (!film) {
       throw new NotFoundException(`Фильм ${id} не найден`);
     }
-    const items = film.schedule.map((s) => this.toSheduleDto(s));
+    const items = film.schedule.map((s) => this.toScheduleDto(s));
     return { total: items.length, items };
   }
 

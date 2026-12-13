@@ -1,14 +1,14 @@
-import { ConfigModule } from '@nestjs/config';
+import { ConfigService } from '@nestjs/config';
 
 export const configProvider = {
-  imports: [ConfigModule.forRoot()],
   provide: 'CONFIG',
-  useValue: <AppConfig>{
+  inject: [ConfigService],
+  useFactory: (config: ConfigService): AppConfig => ({
     database: {
-      driver: process.env.DATABASE_DRIVER,
-      url: process.env.DATABASE_URL,
+      driver: config.getOrThrow<string>('DATABASE_DRIVER'),
+      url: config.getOrThrow<string>('DATABASE_URL'),
     },
-  },
+  }),
 };
 
 export interface AppConfig {

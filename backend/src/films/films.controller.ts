@@ -1,6 +1,6 @@
 import { Controller, Get, Param } from '@nestjs/common';
 import { FilmsService } from './films.service';
-import { AllFilmsDto, AllShedulesDto } from './dto/films.dto';
+import { AllFilmsDto, AllSchedulesDto } from './dto/films.dto';
 
 @Controller('films')
 export class FilmsController {
@@ -12,7 +12,7 @@ export class FilmsController {
   }
 
   @Get(':id/schedule')
-  findSchedule(@Param('id') id: string): Promise<AllShedulesDto> {
+  findSchedule(@Param('id') id: string): Promise<AllSchedulesDto> {
     return this.filmsService.findSchedule(id);
   }
 }

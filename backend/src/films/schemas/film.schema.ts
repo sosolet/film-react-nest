@@ -1,29 +1,11 @@
 import { Schema, model } from 'mongoose';
+import { FilmDto, ScheduleDto } from '../dto/films.dto';
 
-export interface ISchedule {
-  id: string;
-  daytime: string;
-  hall: string;
-  rows: number;
-  seats: number;
-  price: number;
-  taken: string[];
+export interface IFilm extends FilmDto {
+  schedule: ScheduleDto[];
 }
 
-export interface IFilm {
-  id: string;
-  rating: number;
-  director: string;
-  tags: string[];
-  image: string;
-  cover: string;
-  title: string;
-  about: string;
-  description: string;
-  schedule: ISchedule[];
-}
-
-const ScheduleSchema = new Schema<ISchedule>(
+const ScheduleSchema = new Schema<ScheduleDto>(
   {
     id: { type: String, required: true },
     daytime: { type: String, required: true },
