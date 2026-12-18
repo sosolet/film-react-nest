@@ -1,5 +1,9 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
-import Film, { IFilm } from '../films/schemas/film.schema';
+import { InjectRepository } from '@nestjs/typeorm';
+import { isUUID } from 'class-validator';
+import { Repository } from 'typeorm';
+import { Film } from '../films/entities/film.entity';
+import { Schedule } from '../films/entities/schedule.entity';
 import {
   AllFilmsDto,
   AllSchedulesDto,
@@ -9,7 +13,14 @@ import {
 
 @Injectable()
 export class FilmsRepository {
-  private toFilmDto(film: IFilm): FilmDto {
+  constructor(
+    @InjectRepository(Film)
+    private readonly films: Repository<Film>,
+    @InjectRepository(Schedule)
+    private readonly schedules: Repository<Schedule>,
+  ) {}
+
+  private toFilmDto(film: Film): FilmDto {
     return {
       id: film.id,
       rating: film.rating,
@@ -23,11 +34,11 @@ export class FilmsRepository {
     };
   }
 
-  private toScheduleDto(schedule: ScheduleDto): ScheduleDto {
+  private toScheduleDto(schedule: Schedule): ScheduleDto {
     return {
       id: schedule.id,
       daytime: schedule.daytime,
-      hall: String(schedule.hall),
+      hall: schedule.hall,
       rows: schedule.rows,
       seats: schedule.seats,
       price: schedule.price,
@@ -36,7 +47,7 @@ export class FilmsRepository {
   }
 
   async findAll(): Promise<AllFilmsDto> {
-    const films = await Film.find().lean();
+    const films = await this.films.find();
     return {
       total: films.length,
       items: films.map((film) => this.toFilmDto(film)),
@@ -44,7 +55,13 @@ export class FilmsRepository {
   }
 
   async findSchedule(id: string): Promise<AllSchedulesDto> {
-    const film = await Film.findOne({ id }).lean();
+    const film = isUUID(id)
+      ? await this.films.findOne({
+          where: { id },
+          relations: { schedule: true },
+          order: { schedule: { daytime: 'ASC' } },
+        })
+      : null;
     if (!film) {
       throw new NotFoundException(`Фильм ${id} не найден`);
     }
@@ -57,13 +74,20 @@ export class FilmsRepository {
     sessionId: string,
     place: string,
   ): Promise<boolean> {
-    const result = await Film.updateOne(
-      {
-        id: filmId,
-        schedule: { $elemMatch: { id: sessionId, taken: { $ne: place } } },
-      },
-      { $push: { 'schedule.$.taken': place } },
-    );
-    return result.modifiedCount === 1;
+    if (!isUUID(filmId) || !isUUID(sessionId)) {
+      return false;
+    }
+    return this.schedules.manager.transaction(async (manager) => {
+      const schedule = await manager.findOne(Schedule, {
+        where: { id: sessionId, filmId },
+        lock: { mode: 'pessimistic_write' },
+      });
+      if (!schedule || schedule.taken.includes(place)) {
+        return false;
+      }
+      schedule.taken.push(place);
+      await manager.save(schedule);
+      return true;
+    });
   }
 }
