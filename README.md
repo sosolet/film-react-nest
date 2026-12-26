@@ -1,5 +1,8 @@
 # FILM!
 
+## Ссылка на проект
+http://sosoletdeploy.nomorepartiessite.ru/
+
 ## Установка
 
 ### MongoDB
