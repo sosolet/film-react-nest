@@ -1,0 +1,9 @@
+services:
+  backend:
+    build: ./backend
+
+  frontend:
+    build: ./frontend
+
+  nginx:
+    build: ./nginx
